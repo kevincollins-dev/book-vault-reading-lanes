@@ -51,3 +51,48 @@ test('separates the current book from the queue and avoids inventing a pace', ()
   assert.equal(b.pace.rate, null);
   assert.equal(b.next.v.finish, '');
 });
+
+const scheduledFixture = (startDate, history = true) => {
+  const catalog = [
+    ...(history ? [{
+      id: 'history', title: 'When the Tide Turns', author: 'Rowan Grey',
+      status: 'finished', pages: 100, startDate: '2026-12-01', endDate: '2026-12-05',
+    }] : []),
+    {
+      id: 'scheduled', title: 'The Cartographer’s Lantern', author: 'Avery North',
+      status: 'reading', pages: 100, currentPage: 0, startDate,
+    },
+    {id: 'queued', title: 'The Quiet Coast', author: 'Rowan Grey', status: 'tbr', pages: 40},
+  ];
+  const plan = lanes.reduce(empty(),
+    catalog.map(book => add('a', book.id)), catalog, 'schedule-test');
+  return {catalog, plan};
+};
+
+test('anchors a scheduled book to its future start and moves the queue behind it', () => {
+  const {catalog, plan} = scheduledFixture('2026-12-10');
+  const [lane] = lanes.forecast(plan, catalog, '2026-12-05');
+  assert.equal(lane.pace.rate, 20);
+  assert.equal(lane.current[0].v.start, '2026-12-10');
+  assert.equal(lane.current[0].v.finish, '2026-12-14');
+  assert.equal(lane.next.v.start, '2026-12-15');
+  assert.equal(lane.next.v.finish, '2026-12-16');
+});
+
+test('carries a future-start forecast and queued dates across a year boundary', () => {
+  const {catalog, plan} = scheduledFixture('2026-12-29');
+  const [lane] = lanes.forecast(plan, catalog, '2026-12-27');
+  assert.equal(lane.current[0].v.finish, '2027-01-02');
+  assert.equal(lane.next.v.start, '2027-01-03');
+  assert.equal(lane.next.v.finish, '2027-01-04');
+});
+
+test('preserves the scheduled start but does not invent a finish without history', () => {
+  const {catalog, plan} = scheduledFixture('2026-12-10', false);
+  const [lane] = lanes.forecast(plan, catalog, '2026-12-05');
+  assert.equal(lane.current[0].v.start, '2026-12-10');
+  assert.equal(lane.current[0].v.finish, '');
+  assert.equal(lane.pace.rate, null);
+  assert.equal(lane.next.v.start, '');
+  assert.equal(lane.next.v.finish, '');
+});

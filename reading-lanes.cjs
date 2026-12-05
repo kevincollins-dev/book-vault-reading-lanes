@@ -196,7 +196,7 @@ var ReadingLanes = (function () {
       });
       var cursor=now;
       current.forEach(function(x){var v=x.v,n=pagesLeft(v.book);
-        v.start=v.book.startDate||'';v.finish=n!=null&&pace.rate?date(now+Math.ceil(n/pace.rate)):'';
+        v.start=v.book.startDate||'';var scheduled=day(v.start);v.finish=n!=null&&pace.rate?date(scheduled!=null&&scheduled>now?scheduled+Math.max(0,Math.ceil(n/pace.rate)-1):now+Math.ceil(n/pace.rate)):'';
         if(v.finish)cursor=cursor==null?null:Math.max(cursor,day(v.finish)+1);else cursor=null;
         anticipated.add(work(v.ref));});
       if(current.length>1)cursor=null;
