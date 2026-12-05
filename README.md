@@ -2,6 +2,8 @@
 
 A standalone source sample from Book Vault, the web app I built and use to organize and track my reading.
 
+[View the full Book Vault application source](https://github.com/kevincollins-dev/book-vault).
+
 ## Problem
 
 I read two books at once. My to-be-read list says what I might read; it doesn't tell me what comes next in either queue. I added Reading Lanes to Currently Reading so each book stays visible alongside its own plan.
